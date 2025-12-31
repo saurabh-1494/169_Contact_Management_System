@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Contact Management System</title>
+    <style>
+        body{
+            font-family:Arial, sans-serif;
+            background:#f4f6f8;
+        }
+        .container{
+            width:80%;
+            margin:40px auto;
+            background:white;
+            padding:25px;
+            border-radius:10px;
+            box-shadow:0 0 10px rgba(0,0,0,0.1);
+        }
+        h2{text-align:center;}
+        input{
+            padding:8px;
+            margin:5px;
+            width:200px;
+        }
+        button{
+            padding:8px 12px;
+            margin:5px;
+            cursor:pointer;
+        }
+        table{
+            width:100%;
+            margin-top:20px;
+            border-collapse:collapse;
+        }
+        th,td{
+            padding:10px;
+            border-bottom:1px solid #ccc;
+            text-align:center;
+        }
+        th{background:#2196F3;color:white;}
+        .edit{background:#2196F3;color:white;}
+        .delete{background:#f44336;color:white;}
+        .save{background:#4CAF50;color:white;}
+    </style>
+</head>
+
+<body>
+<div class="container">
+    <h2>Contact Management System</h2>
+
+    <input type="hidden" id="id">
+
+    <input type="text" id="name" placeholder="Contact Name">
+    <input type="text" id="course" placeholder="Contact Number">
+
+    <br>
+    <button class="save" onclick="saveContact()">Save</button>
+    <button onclick="clearForm()">Clear</button>
+
+    <table>
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Contact Number</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody id="contactTable"></tbody>
+    </table>
+</div>
+
+<script>
+    const API="http://localhost:9090/students";
+
+    function loadContacts(){
+        fetch(API)
+        .then(r=>r.json())
+        .then(data=>{
+            let rows="";
+            data.forEach(c=>{
+                rows+=`
+                <tr>
+                    <td>${c.id}</td>
+                    <td>${c.name}</td>
+                    <td>${c.course}</td>
+                    <td>
+                        <button class="edit"
+                            onclick="editContact(${c.id},'${c.name}','${c.course}')">
+                            Edit
+                        </button>
+                        <button class="delete"
+                            onclick="deleteContact(${c.id})">
+                            Delete
+                        </button>
+                    </td>
+                </tr>`;
+            });
+            document.getElementById("contactTable").innerHTML=rows;
+        });
+    }
+
+    function saveContact(){
+        const id=document.getElementById("id").value;
+        const name=document.getElementById("name").value;
+        const course=document.getElementById("course").value;
+
+        if(id===""){
+            fetch(API,{
+                method:"POST",
+                headers:{"Content-Type":"application/json"},
+                body:JSON.stringify({name,course})
+            }).then(loadContacts);
+        }else{
+            fetch(API+"/"+id,{
+                method:"PUT",
+                headers:{"Content-Type":"application/json"},
+                body:JSON.stringify({name,course})
+            }).then(loadContacts);
+        }
+        clearForm();
+    }
+
+    function editContact(id,name,course){
+        document.getElementById("id").value=id;
+        document.getElementById("name").value=name;
+        document.getElementById("course").value=course;
+    }
+
+    function deleteContact(id){
+        fetch(API+"/"+id,{method:"DELETE"})
+        .then(loadContacts);
+    }
+
+    function clearForm(){
+        document.getElementById("id").value="";
+        document.getElementById("name").value="";
+        document.getElementById("course").value="";
+    }
+
+    loadContacts();
+</script>
+</body>
+</html>
